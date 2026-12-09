@@ -1,0 +1,22 @@
+skills/teacher/assets/reader/reader.css
+  h_810ff91ef3f13f 255-357,579-581,627-630,1030-1036,1096-1113
+skills/teacher/assets/reader/reader.js
+  h_810ff91ef3f13f 43-48,173,192-330,454-455,460,490,583-585,1089,1266,1710-1754,1832-1842,2024
+skills/teacher/assets/reader/shell.html
+  h_810ff91ef3f13f 23,31,40-44
+skills/teacher/references/reader-authoring.md
+  h_810ff91ef3f13f 118-122
+skills/teacher/references/reader-theme-and-motion.md
+  h_810ff91ef3f13f 43-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c602b8c166a568ded21998a19c90b8c052d22694",
+  "prompts": {},
+  "humans": {
+    "h_810ff91ef3f13f": {
+      "author": "taobaorun <taobaorun@gmail.com>"
+    }
+  }
+}
