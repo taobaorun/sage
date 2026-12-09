@@ -1,0 +1,37 @@
+skills/teacher/references/reader-theme-and-motion.md
+  s_a75efca87cb08c::t_cf5156936e8d2b 35-40
+skills/teacher/assets/reader/reader.css
+  s_a75efca87cb08c::t_5206566c9742f5 534-541,609
+  s_a75efca87cb08c::t_18545299c5712e 93-100,108-113,115,517-528,530-533,542-549,554-574,576-580,582-583,585,588-590,592-602,605-608,613-647,1195-1205
+skills/teacher/assets/reader/reader.js
+  s_a75efca87cb08c::t_2b25697e1df3de 547,1751-1755,1774,1869-1872,1876,1953-1962,1979,1992,2122
+  s_a75efca87cb08c::t_200ae83ff45511 1756-1757,2142
+  s_a75efca87cb08c::t_5206566c9742f5 45-52,469-470,481-482,516-542,544-546,548-560,573-613
+skills/teacher/assets/reader/shell.html
+  s_a75efca87cb08c::t_5206566c9742f5 21
+  s_a75efca87cb08c::t_8acd4e7f3569e2 14,18-20,22-30,58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "420dbdd45dc78c43ba08ef411092367c4065c2fa",
+  "prompts": {},
+  "sessions": {
+    "s_a75efca87cb08c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25ad8-b31f-7af3-9a67-e2aee8213cc6",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "taobaorun <taobaorun@gmail.com>"
+    }
+  },
+  "trace_turns": {
+    "t_18545299c5712e": 2,
+    "t_200ae83ff45511": 2,
+    "t_2b25697e1df3de": 2,
+    "t_5206566c9742f5": 2,
+    "t_8acd4e7f3569e2": 2,
+    "t_cf5156936e8d2b": 2
+  }
+}
