@@ -11,12 +11,23 @@
 <body>
   <header class="topbar">
     <div class="brand"><span class="mark" aria-hidden="true">t.</span><span>teacher</span><span class="title">{{TITLE}}</span></div>
-    <div class="top-actions"><button class="plain" id="settings-open" aria-haspopup="dialog">阅读设置</button><button class="plain" id="outline-open" aria-haspopup="dialog">课程目录</button></div>
-    <div class="progress-hairline" id="progress"></div>
+    <div class="top-actions"><button class="plain" id="settings-open" aria-haspopup="dialog">阅读设置</button><button class="plain" id="outline-open" aria-haspopup="dialog">课程目录 <span class="outline-compact-percent" id="outline-compact-percent" aria-hidden="true">0%</span></button></div>
   </header>
   <div class="storage-warning" id="storage-warning" role="status" hidden>当前浏览器未允许保存，关闭后可能无法继续上次的位置。</div>
   <main class="reader" id="reader">
-    <div class="reading-scroll" id="reading-scroll" aria-label="当前章节" tabindex="-1"><article class="reading-article" id="reading-article"></article></div>
+    <div class="reading-layout">
+      <aside class="outline-rail" id="outline-rail">
+        <div class="outline-panel" id="outline-panel">
+          <h2 class="outline-label">课程目录</h2>
+          <nav class="outline-tree" aria-label="课程目录"><ul class="outline-list" id="outline-list"></ul></nav>
+          <div class="reading-meter" id="reading-meter" role="progressbar" aria-labelledby="reading-meter-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span id="reading-meter-label">本节阅读进度</span><span class="reading-percent" id="reading-percent" aria-hidden="true">0%</span>
+            <span class="reading-meter-track" aria-hidden="true"></span>
+          </div>
+        </div>
+      </aside>
+      <div class="reading-scroll" id="reading-scroll" aria-label="当前章节" tabindex="-1"><article class="reading-article" id="reading-article"></article></div>
+    </div>
     <footer class="footer" aria-label="课程导航"><button class="plain" id="previous">← 上一节</button><span class="step-count" id="step-count"></span><button class="next" id="next">下一节 →</button></footer>
   </main>
   <section class="source-mode" id="source-mode" data-tab="code" aria-label="源码对照" hidden>
@@ -44,7 +55,7 @@
   </dialog>
   <dialog class="outline" id="outline" aria-labelledby="outline-title">
     <div class="dialog-top"><h2 id="outline-title">课程目录</h2><button class="plain" id="outline-close" aria-label="关闭课程目录">×</button></div>
-    <h3 class="outline-course">{{TITLE}}</h3><ol class="outline-list" id="outline-list"></ol>
+    <div id="outline-drawer"></div>
     <div class="outline-foot"><p id="outline-progress"></p><button class="plain" id="reset-open">重新开始这门课程</button><div class="reset-confirm" id="reset-confirm" hidden><p>只清除本课程在当前浏览器的阅读记录、练习选择与草稿。</p><div class="actions"><button class="button" id="reset-confirm-button">确认重新开始</button><button class="plain" id="reset-cancel">取消</button></div></div></div>
   </dialog>
   <dialog class="settings" id="settings" aria-labelledby="settings-title">
