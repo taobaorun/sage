@@ -40,6 +40,12 @@ function initializeTeacherReader() {
     modelMotion = 0,
     graphRevision = 0,
     openerSequence = 0;
+  let diagramView = null,
+    diagramDrag = null;
+  const diagramViewport = $('diagram-viewport');
+  const diagramMinScale = 0.25,
+    diagramMaxScale = 8,
+    diagramZoomStep = 1.25;
   const graphViews = new Map();
   const isRecord = (value) =>
     value && typeof value === 'object' && !Array.isArray(value);
@@ -164,7 +170,7 @@ function initializeTeacherReader() {
         ? ' tabindex="0" role="region" aria-label="可横向滚动的模型概览"'
         : '';
     return (
-      '<figure class="figure">' +
+      '<figure class="figure"><div class="figure-tools"><button type="button" class="plain" data-diagram-open aria-haspopup="dialog">放大查看 ↗</button></div>' +
       (diagram.readingCue
         ? '<p class="figure-cue">' + escape(diagram.readingCue) + '</p>'
         : '') +
@@ -182,6 +188,145 @@ function initializeTeacherReader() {
         : '') +
       '</figure>'
     );
+  }
+  function openDiagram(svg, opener) {
+    if (!svg || diagramView) return;
+    pauseTrace();
+    const rect = svg.getBoundingClientRect(),
+      placeholder = document.createElement('div'),
+      viewport = svg.parentElement,
+      viewBox = svg.getAttribute('viewBox'),
+      fullView = svg.dataset.fullView,
+      style = svg.getAttribute('style'),
+      left = viewport.scrollLeft,
+      top = viewport.scrollTop,
+      inlineWidth = svg.clientWidth || rect.width,
+      inlineHeight = svg.clientHeight || rect.height;
+    if (fullView) svg.setAttribute('viewBox', fullView);
+    const box = svg.viewBox.baseVal;
+    if (!(box.width > 0 && box.height > 0)) {
+      // Resizing an SVG without a viewBox changes its canvas, not its drawing.
+      svg.setAttribute('viewBox', `0 0 ${inlineWidth} ${inlineHeight}`);
+    }
+    placeholder.style.width = rect.width + 'px';
+    placeholder.style.height = rect.height + 'px';
+    placeholder.style.maxWidth = '100%';
+    svg.replaceWith(placeholder);
+    showDiagram(svg, opener, box.width, box.height, () => {
+      for (const [name, value] of [['style', style], ['viewBox', viewBox]]) {
+        if (value === null) svg.removeAttribute(name);
+        else svg.setAttribute(name, value);
+      }
+      placeholder.replaceWith(svg);
+      if (!sourceOpen) updateModelFigure();
+      viewport.scrollLeft = left;
+      viewport.scrollTop = top;
+    });
+  }
+  async function openImage(image, opener) {
+    if (diagramView) return;
+    const media = new Image();
+    media.alt = image.alt;
+    media.src = image.src;
+    if (!image.naturalWidth || !image.naturalHeight) {
+      try {
+        await media.decode();
+      } catch {
+        if (opener.isConnected && opener.getClientRects().length) notice('图片无法打开。');
+        return;
+      }
+    }
+    if (diagramView || !opener.isConnected || !opener.getClientRects().length) return;
+    pauseTrace();
+    showDiagram(
+      media, opener, image.naturalWidth || media.naturalWidth,
+      image.naturalHeight || media.naturalHeight,
+    );
+  }
+  function showDiagram(media, opener, width, height, restore) {
+    diagramView = { media, opener, width, height, restore, scale: 1, fitScale: 1 };
+    $('diagram-title').textContent = media instanceof HTMLImageElement ? '图片' : '图示';
+    $('diagram-surface').append(media);
+    $('diagram-viewer').showModal();
+    fitDiagram();
+    $('diagram-close').focus({ preventScroll: true });
+  }
+  function scaleDiagram(scale, preservePosition = true, pointer) {
+    const view = diagramView;
+    if (!view) return;
+    const viewport = diagramViewport,
+      area = viewport.getBoundingClientRect(),
+      before = view.media.getBoundingClientRect(),
+      anchorX = pointer?.clientX ?? area.left + viewport.clientWidth / 2,
+      anchorY = pointer?.clientY ?? area.top + viewport.clientHeight / 2,
+      x = (anchorX - before.left) / before.width,
+      y = (anchorY - before.top) / before.height;
+    view.scale = Math.min(diagramMaxScale, Math.max(diagramMinScale, scale));
+    const zoom = view.fitScale * view.scale;
+    view.media.style.setProperty('width', view.width * zoom + 'px', 'important');
+    view.media.style.setProperty('height', view.height * zoom + 'px', 'important');
+    $('diagram-scale').value = Math.round(view.scale * 100) + '%';
+    $('diagram-zoom-out').disabled = view.scale === diagramMinScale;
+    $('diagram-zoom-in').disabled = view.scale === diagramMaxScale;
+    const after = view.media.getBoundingClientRect();
+    viewport.scrollLeft = preservePosition
+      ? viewport.scrollLeft + after.left + x * after.width - anchorX
+      : 0;
+    viewport.scrollTop = preservePosition
+      ? viewport.scrollTop + after.top + y * after.height - anchorY
+      : 0;
+    updateDiagramPan();
+  }
+  function fitDiagram() {
+    const view = diagramView;
+    if (!view) return;
+    const viewport = diagramViewport,
+      padding = getComputedStyle($('diagram-surface')),
+      width = viewport.offsetWidth - parseFloat(padding.paddingLeft) - parseFloat(padding.paddingRight),
+      height = viewport.offsetHeight - parseFloat(padding.paddingTop) - parseFloat(padding.paddingBottom);
+    view.fitScale = Math.min(Math.max(1, width) / view.width, Math.max(1, height) / view.height);
+    scaleDiagram(1, false);
+  }
+  function updateDiagramPan() {
+    const viewport = diagramViewport;
+    const canPan = diagramView !== null &&
+      (viewport.scrollWidth > viewport.clientWidth || viewport.scrollHeight > viewport.clientHeight);
+    viewport.classList.toggle('is-pannable', canPan);
+    if (!canPan) endDiagramDrag();
+  }
+  function endDiagramDrag() {
+    if (!diagramDrag) return;
+    const { pointerId } = diagramDrag;
+    diagramDrag = null;
+    diagramViewport.classList.remove('is-dragging');
+    if (diagramViewport.hasPointerCapture(pointerId))
+      diagramViewport.releasePointerCapture(pointerId);
+  }
+  function closeDiagram(focus = true) {
+    if (!diagramView) return;
+    const view = diagramView;
+    diagramView = null;
+    updateDiagramPan();
+    $('diagram-viewer').close();
+    view.restore?.();
+    $('diagram-surface').replaceChildren();
+    if (focus && view.opener?.isConnected) view.opener.focus({ preventScroll: true });
+  }
+  function addImageZoom(article) {
+    for (const image of article.querySelectorAll('.prose img[src^="data:image/" i]')) {
+      if (image.closest('a, button, summary') || image.getAttribute('alt') === '') continue;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'image-zoom';
+      button.setAttribute('data-diagram-open', '');
+      button.setAttribute('aria-haspopup', 'dialog');
+      const label = document.createElement('span');
+      label.className = 'plain image-zoom-label';
+      label.textContent = '放大查看 ↗';
+      button.setAttribute('aria-label', image.alt ? '放大查看 ' + image.alt : '放大查看图片');
+      image.replaceWith(button);
+      button.append(label, image);
+    }
   }
   function lectureHTML(prefix) {
     const item = section();
@@ -306,11 +451,13 @@ function initializeTeacherReader() {
     );
   }
   function render() {
-    $('reading-article').innerHTML =
+    const article = $('reading-article');
+    article.innerHTML =
       lectureHTML('main') +
       (section().graph ? explorerHTML(section().graph) : '') +
       quizHTML() +
       exerciseHTML();
+    addImageZoom(article);
     $('previous').disabled = sectionIndex === 0;
     $('next').textContent =
       sectionIndex === course.sections.length - 1 ? '标记本节已读' : '下一节 →';
@@ -340,6 +487,7 @@ function initializeTeacherReader() {
       if (address !== 'none') writeChapterAddress(address);
       return;
     }
+    closeDiagram(false);
     pauseTrace();
     const wasSource = sourceOpen;
     if (wasSource) closeSource(false);
@@ -432,7 +580,9 @@ function initializeTeacherReader() {
       };
       comparisonTop = readingReturn.top;
       comparisonReady = false;
-      $('compare-article').innerHTML = lectureHTML('compare');
+      const article = $('compare-article');
+      article.innerHTML = lectureHTML('compare');
+      addImageZoom(article);
       $('source-context').textContent = section().title;
       $('source-mode').dataset.tab = 'code';
       $('reader').hidden = true;
@@ -936,7 +1086,7 @@ function initializeTeacherReader() {
         .join('') +
       '</select></div>' +
       (graph.diagram
-        ? '<div class="model-stage-heading"><span>当前图景</span><button type="button" id="model-overview" aria-pressed="false">查看全图</button></div><div class="model-figure model-scene"><div class="model-viewport" tabindex="0" role="region" aria-label="当前步骤图，可滚动查看">' +
+        ? '<div class="model-stage-heading"><span>当前图景</span><div><button type="button" id="model-overview" aria-pressed="false">查看全图</button><button type="button" data-diagram-open aria-haspopup="dialog">放大查看 ↗</button></div></div><div class="model-figure model-scene"><div class="model-viewport" tabindex="0" role="region" aria-label="当前步骤图，可滚动查看">' +
           course.diagrams[graph.diagram].model.wide +
           '</div></div>'
         : '') +
@@ -1113,7 +1263,7 @@ function initializeTeacherReader() {
   }
   function updateModelFigure(animate = false) {
     cancelModelMotion();
-    if (sourceOpen) return;
+    if (sourceOpen || diagramView) return;
     const id = currentGraphId(),
       graph = course.graphs[id],
       view = id && graphView(id);
@@ -1557,6 +1707,51 @@ function initializeTeacherReader() {
     }
   });
   $('source-close').addEventListener('click', () => closeSource());
+  document.querySelector('[data-source-close]').addEventListener('click', () => closeSource());
+  $('diagram-close').addEventListener('click', () => closeDiagram());
+  $('diagram-viewer').addEventListener('cancel', (event) => {
+    event.preventDefault();
+    closeDiagram();
+  });
+  $('diagram-zoom-out').addEventListener('click', () =>
+    scaleDiagram(diagramView.scale / diagramZoomStep),
+  );
+  $('diagram-zoom-in').addEventListener('click', () =>
+    scaleDiagram(diagramView.scale * diagramZoomStep),
+  );
+  $('diagram-fit').addEventListener('click', fitDiagram);
+  diagramViewport.addEventListener('wheel', (event) => {
+    if (!diagramView || !(event.ctrlKey || event.metaKey) || !event.deltaY) return;
+    event.preventDefault();
+    const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16
+      : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? event.currentTarget.clientHeight
+      : 1;
+    scaleDiagram(diagramView.scale * Math.exp(-event.deltaY * unit / 400), true, event);
+  }, { passive: false });
+  $('diagram-surface').addEventListener('pointerdown', (event) => {
+    if (event.pointerType !== 'mouse' || event.button !== 0 || event.ctrlKey ||
+      diagramDrag || !diagramViewport.classList.contains('is-pannable')) return;
+    event.preventDefault();
+    diagramViewport.focus({ preventScroll: true });
+    diagramViewport.setPointerCapture(event.pointerId);
+    diagramDrag = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+    diagramViewport.classList.add('is-dragging');
+  });
+  diagramViewport.addEventListener('pointermove', (event) => {
+    if (event.pointerId !== diagramDrag?.pointerId) return;
+    if (!(event.buttons & 1)) {
+      endDiagramDrag();
+      return;
+    }
+    diagramViewport.scrollBy(diagramDrag.x - event.clientX, diagramDrag.y - event.clientY);
+    diagramDrag.x = event.clientX;
+    diagramDrag.y = event.clientY;
+  });
+  diagramViewport.addEventListener('lostpointercapture', (event) => {
+    if (event.pointerId === diagramDrag?.pointerId) endDiagramDrag();
+  });
+  window.addEventListener('blur', endDiagramDrag);
+  new ResizeObserver(updateDiagramPan).observe(diagramViewport);
   $('source-back').addEventListener('click', () => sourceHistory(-1));
   $('source-forward').addEventListener('click', () => sourceHistory(1));
   $('source-home').addEventListener('click', () =>
@@ -1634,6 +1829,17 @@ function initializeTeacherReader() {
   document.addEventListener('click', (event) => {
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
+    const enlarge = target.closest('[data-diagram-open]');
+    if (enlarge?.classList.contains('image-zoom')) {
+      openImage(enlarge.querySelector('img'), enlarge);
+      return;
+    }
+    const figure = target.closest('.figure, .model-player');
+    if (figure && (enlarge || target.closest('svg'))) {
+      const svg = [...figure.querySelectorAll('svg')].find((el) => el.getBoundingClientRect().width > 0);
+      openDiagram(svg, enlarge || figure.querySelector('[data-diagram-open]'));
+      return;
+    }
     const source = target.closest('[data-source]');
     if (source) {
       if (!source.id)
@@ -1815,6 +2021,7 @@ function initializeTeacherReader() {
       return;
     }
     if (event.key !== 'Escape') return;
+    if ($('diagram-viewer').open) return;
     if ($('settings').open) {
       event.preventDefault();
       closeSettings();

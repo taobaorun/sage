@@ -40,6 +40,16 @@ Keep appearance input groups, selectors and change handlers local to their own s
 surface. Test both directions alongside QA: selecting an answer leaves the theme alone;
 switching theme retains the selected answer, checked result and reading position.
 
+SVG diagrams and embedded illustrations open in the same zoom view through the
+visible button or a click on the figure itself.
+Fit the figure to the window at 100%. Scale the figure and its labels together, keep
+the visible area stable while zooming, and let the learner drag or scroll to inspect
+details.
+Offer zoom in/out, fit to window and a close button, including on narrow screens.
+Pause model playback while enlarged; closing restores the same figure, step and reading
+position. Source comparison has a close control beside the code; dismissing it restores
+the original reading context without navigating to another chapter.
+
 ## Choose motion by the learning relationship
 
 | Relationship | Suitable demonstration | What stays visible |

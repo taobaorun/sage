@@ -20,7 +20,7 @@
     <footer class="footer" aria-label="课程导航"><button class="plain" id="previous">← 上一节</button><span class="step-count" id="step-count"></span><button class="next" id="next">下一节 →</button></footer>
   </main>
   <section class="source-mode" id="source-mode" data-tab="code" aria-label="源码对照" hidden>
-    <div class="source-toolbar"><button class="plain" id="source-close">← 返回阅读</button><span class="context" id="source-context"></span><span class="context">固定快照 · 完整文件</span></div>
+    <div class="source-toolbar"><span class="context" id="source-context"></span><span class="context">固定快照 · 完整文件</span><button class="plain source-dismiss" data-source-close aria-label="关闭源码对照">× 关闭</button></div>
     <div class="source-tabs" role="tablist" aria-label="源码对照视图">
       <button id="explanation-tab" role="tab" aria-controls="source-explanation" data-source-tab="explanation" aria-selected="false">当前讲解</button>
       <button id="code-tab" role="tab" aria-controls="source-panel" data-source-tab="code" aria-selected="true">源码 / 资料</button>
@@ -28,7 +28,7 @@
     <div class="comparison">
       <section class="source-explanation" id="source-explanation" aria-label="当前讲解"><article class="compare-article" id="compare-article"></article></section>
       <section class="source-panel" id="source-panel" aria-label="完整文件">
-        <div class="file-toolbar"><button class="plain" id="source-back" aria-label="上个源码位置">←</button><button class="plain" id="source-forward" aria-label="下个源码位置">→</button><select id="source-select" aria-label="选择完整文件"></select></div>
+        <div class="file-toolbar"><button class="plain" id="source-back" aria-label="上个源码位置">←</button><button class="plain" id="source-forward" aria-label="下个源码位置">→</button><select id="source-select" aria-label="选择完整文件"></select><button class="plain" id="source-close" aria-label="关闭源码">× <span>关闭源码</span></button></div>
         <div class="file-heading"><div class="file-meta"><p class="path" id="source-name"></p><p class="range" id="source-range"></p></div><button class="source-home" id="source-home">回到本节源码</button></div>
         <div class="source-metadata"><select id="source-symbol" aria-label="跳到定义" hidden></select><details><summary>来源与版本</summary><p id="source-origin"></p></details></div>
         <div class="code-tools"><button id="source-wrap" aria-pressed="false">自动换行</button><button id="source-copy">复制完整文件</button><span class="copy-status" id="source-copy-status" role="status"></span></div>
@@ -37,6 +37,11 @@
       </section>
     </div>
   </section>
+  <dialog class="diagram-viewer" id="diagram-viewer" aria-labelledby="diagram-title">
+    <div class="diagram-toolbar"><h2 id="diagram-title">图示</h2><div class="diagram-zoom-tools" role="group" aria-label="图示缩放"><button class="plain" id="diagram-zoom-out">− 缩小</button><output id="diagram-scale" aria-live="polite">100%</output><button class="plain" id="diagram-zoom-in">＋ 放大</button><button class="plain" id="diagram-fit">适应窗口</button></div><button class="plain" id="diagram-close" aria-label="关闭放大图示">× 关闭</button></div>
+    <div class="diagram-viewport" id="diagram-viewport" tabindex="0" role="region" aria-label="放大图示，可滚动查看"><div class="diagram-surface model-figure" id="diagram-surface"></div></div>
+    <p class="diagram-help">100% 对应适应窗口。用按钮或 Ctrl / ⌘ 加滚轮缩放，放大后按住鼠标左键拖动或滚动查看。</p>
+  </dialog>
   <dialog class="outline" id="outline" aria-labelledby="outline-title">
     <div class="dialog-top"><h2 id="outline-title">课程目录</h2><button class="plain" id="outline-close" aria-label="关闭课程目录">×</button></div>
     <h3 class="outline-course">{{TITLE}}</h3><ol class="outline-list" id="outline-list"></ol>
