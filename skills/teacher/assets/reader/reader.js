@@ -42,6 +42,14 @@ function initializeTeacherReader() {
     openerSequence = 0;
   let diagramView = null,
     diagramDrag = null;
+  let outlineHeadings = [],
+    outlineLocation = -1,
+    readingFrame = 0;
+  const readingScroll = $('reading-scroll'),
+    outlineList = $('outline-list'),
+    outlineDialog = $('outline'),
+    outlinePanel = $('outline-panel'),
+    readingMeter = $('reading-meter');
   const diagramViewport = $('diagram-viewport');
   const diagramMinScale = 0.25,
     diagramMaxScale = 8,
@@ -458,6 +466,8 @@ function initializeTeacherReader() {
       quizHTML() +
       exerciseHTML();
     addImageZoom(article);
+    outlineHeadings = [...article.querySelectorAll('.prose :is(h2, h3)')]
+      .filter((heading) => heading.textContent.trim() && !heading.closest('details, [hidden]'));
     $('previous').disabled = sectionIndex === 0;
     $('next').textContent =
       sectionIndex === course.sections.length - 1 ? '标记本节已读' : '下一节 →';
@@ -465,12 +475,11 @@ function initializeTeacherReader() {
       String(sectionIndex + 1).padStart(2, '0') +
       ' / ' +
       String(course.sections.length).padStart(2, '0');
-    $('progress').style.width =
-      (state.read.length / course.sections.length) * 100 + '%';
     renderOutline();
     updateQuizzes();
     requestAnimationFrame(() => {
-      $('reading-scroll').scrollTop = Number(state.scrolls[section().id]) || 0;
+      readingScroll.scrollTop = Number(state.scrolls[section().id]) || 0;
+      updateReadingPosition();
     });
   }
   function go(index, mark, address = 'push') {
@@ -504,22 +513,51 @@ function initializeTeacherReader() {
     });
   }
   function renderOutline() {
-    $('outline-list').innerHTML = course.sections
-      .map(
-        (item, index) =>
-          '<li><button class="outline-step" data-section="' +
-          index +
-          '"' +
-          (index === sectionIndex ? ' aria-current="step"' : '') +
-          '><span class="num">' +
-          String(index + 1).padStart(2, '0') +
-          '</span><span>' +
-          escape(item.title) +
-          '</span><span class="read">' +
-          (state.read.includes(item.id) ? '已读' : '') +
-          '</span></button></li>',
-      )
+    const groups = [];
+    outlineHeadings.forEach((heading, index) => {
+      const button =
+        '<button type="button" class="outline-step" data-outline-heading="' + index + '">' +
+        escape(heading.textContent.trim()) + '</button>';
+      const parent = groups.at(-1);
+      if (heading.tagName === 'H3' && parent?.level === 'H2')
+        parent.children.push('<li>' + button + '</li>');
+      else groups.push({ button, level: heading.tagName, children: [] });
+    });
+    const subtree = groups.length
+      ? '<ul>' + groups.map(({ button, children }) =>
+          '<li>' + button + (children.length ? '<ul>' + children.join('') + '</ul>' : '') + '</li>',
+        ).join('') + '</ul>'
+      : '';
+
+    outlineList.innerHTML = course.sections
+      .map((item, index) => {
+        const current = index === sectionIndex;
+        return '<li><button type="button" class="outline-step" data-section="' + index + '"' +
+          (current ? ' aria-current="step"' : '') +
+          '><span>' + escape(item.title) + '</span>' +
+          (state.read.includes(item.id)
+            ? '<span class="outline-read" role="img" aria-label="已读">✓</span>'
+            : '') +
+          '</button>' + (current ? subtree : '') + '</li>';
+      })
       .join('');
+    outlineLocation = -1;
+    updateOutlineRecord();
+    revealOutlineChapter();
+    scheduleReadingPosition();
+  }
+  function revealOutlineChapter() {
+    const tree = outlineList.parentElement,
+      chapter = outlineList.querySelector('[aria-current="step"]');
+    if (!tree.clientHeight || !chapter) return;
+    const viewport = tree.getBoundingClientRect(),
+      row = chapter.getBoundingClientRect();
+    if (row.top < viewport.top + 3)
+      tree.scrollTop += row.top - viewport.top - 3;
+    else if (row.bottom > viewport.bottom - 3)
+      tree.scrollTop += row.bottom - viewport.bottom + 3;
+  }
+  function updateOutlineRecord() {
     const checked = Object.values(state.quizzes).filter(
       (value) => value?.checked,
     ).length;
@@ -531,6 +569,47 @@ function initializeTeacherReader() {
       ' 节；已核对 ' +
       checked +
       ' 题。阅读与核对记录都不等于掌握。';
+  }
+  function updateReadingPosition() {
+    if (sourceOpen || !readingScroll.clientHeight) return;
+    const distance = readingScroll.scrollHeight - readingScroll.clientHeight,
+      top = Math.max(0, readingScroll.scrollTop),
+      percent = distance - top <= 1 ? 100 : Math.floor((top / distance) * 100);
+    if (readingMeter.getAttribute('aria-valuenow') !== String(percent)) {
+      readingMeter.setAttribute('aria-valuenow', String(percent));
+      readingMeter.style.setProperty('--reading-progress', percent + '%');
+      $('reading-percent').textContent = percent + '%';
+      $('outline-compact-percent').textContent = percent + '%';
+    }
+    const viewport = readingScroll.getBoundingClientRect(),
+      line = viewport.top + Math.min(88, readingScroll.clientHeight / 4),
+      location = outlineHeadings.findLastIndex((heading) => heading.getBoundingClientRect().top <= line);
+    if (location === outlineLocation) return;
+    outlineList.querySelector('[aria-current="location"]')?.removeAttribute('aria-current');
+    if (location >= 0)
+      outlineList.querySelector('[data-outline-heading="' + location + '"]')
+        .setAttribute('aria-current', 'location');
+    outlineLocation = location;
+  }
+  function scheduleReadingPosition() {
+    if (readingFrame) return;
+    readingFrame = requestAnimationFrame(() => {
+      readingFrame = 0;
+      updateReadingPosition();
+    });
+  }
+  function jumpToOutlineHeading(heading) {
+    if (sourceOpen) closeSource(false);
+    requestAnimationFrame(() => {
+      const chapterTitle = heading === $('main-heading');
+      readingScroll.scrollTop = chapterTitle ? 0 : readingScroll.scrollTop +
+        heading.getBoundingClientRect().top - readingScroll.getBoundingClientRect().top - 24;
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+      updateReadingPosition();
+      remember();
+      save();
+    });
   }
   function updateQuizzes() {
     document
@@ -1668,11 +1747,15 @@ function initializeTeacherReader() {
   $('settings-close').addEventListener('click', closeSettings);
   $('outline-open').addEventListener('click', () => {
     pauseTrace();
-    renderOutline();
     $('reset-confirm').hidden = true;
-    $('outline').showModal();
+    $('outline-drawer').append(outlinePanel);
+    outlineDialog.showModal();
+    revealOutlineChapter();
   });
-  $('outline-close').addEventListener('click', () => $('outline').close());
+  $('outline-close').addEventListener('click', () => outlineDialog.close());
+  outlineDialog.addEventListener('close', () => {
+    if (!outlineDialog.open) $('outline-rail').append(outlinePanel);
+  });
   $('reset-open').addEventListener('click', () => {
     $('reset-confirm').hidden = false;
     $('reset-confirm-button').focus();
@@ -1688,7 +1771,7 @@ function initializeTeacherReader() {
     sectionIndex = 0;
     graphViews.clear();
     $('reset-confirm').hidden = true;
-    $('outline').close();
+    outlineDialog.close();
     writeChapterAddress('replace');
     render();
     save();
@@ -1701,8 +1784,6 @@ function initializeTeacherReader() {
       if (!state.read.includes(section().id)) state.read.push(section().id);
       save();
       renderOutline();
-      $('progress').style.width =
-        (state.read.length / course.sections.length) * 100 + '%';
       notice('本节已记录为已读；掌握仍需通过解释和迁移来判断。');
     }
   });
@@ -1785,10 +1866,14 @@ function initializeTeacherReader() {
     $('source-wrap').setAttribute('aria-pressed', String(wrap));
   });
   $('source-copy').addEventListener('click', copySource);
-  $('reading-scroll').addEventListener(
+  const readingResize = new ResizeObserver(scheduleReadingPosition);
+  readingResize.observe(readingScroll);
+  readingResize.observe($('reading-article'));
+  readingScroll.addEventListener(
     'scroll',
     () => {
       if (sourceOpen) return;
+      scheduleReadingPosition();
       clearTimeout(scrollTimer);
       scrollTimer = setTimeout(() => {
         remember();
@@ -1865,10 +1950,16 @@ function initializeTeacherReader() {
       });
       return;
     }
-    const chapter = target.closest('[data-section]');
-    if (chapter) {
-      $('outline').close();
-      go(Number(chapter.dataset.section), false);
+    const outlineItem = target.closest('[data-section], [data-outline-heading]');
+    if (outlineItem && outlineList.contains(outlineItem)) {
+      if (outlineDialog.open) outlineDialog.close();
+      if (outlineItem.hasAttribute('data-outline-heading'))
+        jumpToOutlineHeading(outlineHeadings[Number(outlineItem.dataset.outlineHeading)]);
+      else {
+        const index = Number(outlineItem.dataset.section);
+        if (index === sectionIndex) jumpToOutlineHeading($('main-heading'));
+        else go(index, false);
+      }
       return;
     }
     const tab = target.closest('[data-source-tab]');
@@ -1885,7 +1976,7 @@ function initializeTeacherReader() {
         quizState(quiz).checked = true;
         updateQuizzes();
         save();
-        renderOutline();
+        updateOutlineRecord();
       }
       return;
     }
@@ -1898,6 +1989,7 @@ function initializeTeacherReader() {
         state.quizzes[quizKey(quiz)] = { answer: null, checked: false };
         updateQuizzes();
         save();
+        updateOutlineRecord();
         retry
           .closest('[data-quiz]')
           .querySelector('input')
@@ -2027,7 +2119,7 @@ function initializeTeacherReader() {
       closeSettings();
       return;
     }
-    if ($('outline').open) return;
+    if (outlineDialog.open) return;
     if (sourceOpen) {
       event.preventDefault();
       closeSource();
@@ -2047,6 +2139,7 @@ function initializeTeacherReader() {
   });
   window.addEventListener('resize', () => {
     pauseTrace();
+    revealOutlineChapter();
     if (!sourceOpen && currentGraphId()) updateModelFigure();
   });
   function followAddress() {

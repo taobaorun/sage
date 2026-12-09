@@ -32,6 +32,12 @@ recompute geometry. Check actual labels and focus/selected/error states in every
 including continuous source-line highlights and readable syntax tokens. Prose inline
 code and the full source reader have different surface roles.
 
+The chapter tree stays beside the text on wide screens and opens from the toolbar
+on narrow screens. Expand the current chapter's prose headings (H2 and H3) into
+direct jumps and mark the heading at the reader's position. The dotted percentage
+shows the current chapter's scroll position. Keep course completion and quiz records
+in the course summary.
+
 Expose appearance settings progressively and keep their storage separate from course
 progress. Switching theme must preserve the current step, paragraph, source position and
 answers. If preferences cannot be saved, apply them for the current session and describe
