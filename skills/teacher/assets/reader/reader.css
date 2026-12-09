@@ -252,6 +252,109 @@ h3 {
 .figure .narrow {
   display: none;
 }
+.figure-tools {
+  display: flex;
+  justify-content: flex-end;
+}
+.image-zoom {
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: right;
+}
+.image-zoom img {
+  display: block;
+  max-width: 100% !important;
+  height: auto;
+  cursor: zoom-in;
+}
+.image-zoom-label {
+  display: inline-flex;
+  align-items: center;
+}
+.image-zoom:hover .image-zoom-label {
+  background: var(--reader-surface-alt);
+}
+.figure svg,
+.model-scene svg {
+  cursor: zoom-in;
+}
+dialog.diagram-viewer[open] {
+  display: flex;
+  flex-direction: column;
+  width: calc(100vw - 48px);
+  max-width: 1600px;
+  height: calc(100dvh - 48px);
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+}
+.diagram-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--reader-line);
+}
+.diagram-toolbar h2 {
+  margin: 0;
+  font: 16px var(--reader-font-ui);
+}
+.diagram-zoom-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.diagram-zoom-tools button {
+  white-space: nowrap;
+}
+.diagram-zoom-tools output {
+  min-width: 48px;
+  text-align: center;
+  font: 12px var(--reader-font-mono);
+}
+.diagram-viewport {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  background: var(--reader-surface);
+}
+.diagram-surface {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  min-width: 100%;
+  min-height: 100%;
+  padding: 24px;
+}
+.diagram-viewport.is-pannable .diagram-surface {
+  cursor: grab;
+  user-select: none;
+}
+.diagram-viewport.is-dragging,
+.diagram-viewport.is-dragging .diagram-surface {
+  cursor: grabbing;
+}
+.diagram-surface > :is(svg, img) {
+  display: block;
+  flex: none;
+  max-width: none !important;
+  max-height: none !important;
+}
+.diagram-help {
+  flex: none;
+  margin: 0;
+  padding: 10px 16px;
+  border-top: 1px solid var(--reader-line);
+  color: var(--reader-muted);
+  font: 12px/1.7 var(--reader-font-ui);
+}
 .figure figcaption {
   font: 13px/1.9 var(--reader-font-ui);
   color: var(--reader-muted);
@@ -473,6 +576,9 @@ dialog.outline {
   font-size: 12px;
   color: var(--reader-muted);
 }
+.source-dismiss {
+  display: none;
+}
 .comparison {
   flex: 1;
   min-height: 0;
@@ -517,6 +623,10 @@ dialog.outline {
   min-width: 40px;
   padding: 8px;
   font-size: 17px;
+}
+.file-toolbar #source-close {
+  white-space: nowrap;
+  font-size: 13px;
 }
 .file-toolbar select {
   flex: 1;
@@ -917,6 +1027,13 @@ dialog.outline {
   .source-toolbar .context {
     display: none;
   }
+  .source-mode[data-tab='code'] .source-toolbar {
+    display: none;
+  }
+  .source-dismiss {
+    display: block;
+    margin-left: auto;
+  }
   .source-tabs {
     display: flex;
     flex: none;
@@ -976,6 +1093,24 @@ dialog.outline {
   }
 }
 @media (max-width: 520px) {
+  dialog.diagram-viewer[open] {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+    border: 0;
+  }
+  .diagram-toolbar {
+    padding: 8px 12px;
+  }
+  .diagram-zoom-tools {
+    order: 1;
+    flex-basis: 100%;
+    justify-content: center;
+  }
+  .file-toolbar #source-close span {
+    display: none;
+  }
   .topbar {
     padding-inline: 15px;
   }

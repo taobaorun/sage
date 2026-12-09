@@ -115,6 +115,11 @@ Use simple ASCII SVG IDs (letters, digits, `_`, `-`, `.`, `:`). The builder scop
 main/comparison and wide/narrow mount. It rejects executable or external SVG resources.
 Inspect actual labels at their displayed size; a requested width alone is no proof
 that a dense diagram fits.
+Embed an illustration once as an `<img>` with meaningful alt text and a data URI.
+The reader adds the same zoom and pan controls used for lesson and model diagrams.
+Use a `<figure>` and `<figcaption>` when the image needs a caption.
+Keep inline figures legible for normal reading. Closing the viewer or source panel
+preserves the learner's place and model step.
 
 ## State exploration and evidence
 
