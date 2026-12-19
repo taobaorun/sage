@@ -1,0 +1,45 @@
+assets/brand/sage-horizontal-dark.svg
+  s_0552f9a0f87c1c::t_e157d621e0e132 1,3-4,47
+assets/brand/sage-horizontal.svg
+  s_0552f9a0f87c1c::t_e157d621e0e132 1,3-4,47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "b10433e19f1fb9f807eead115311c4e9739ce2f7",
+  "prompts": {},
+  "sessions": {
+    "s_0552f9a0f87c1c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28df1-5fde-7bb3-8af5-42bceaef4ce3",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "taobaorun <taobaorun@gmail.com>"
+    }
+  },
+  "trace_turns": {
+    "t_22dc0cfb6f9b6b": 7,
+    "t_239c45efc50b73": 12,
+    "t_289a0cdd526306": 9,
+    "t_4bddfc9eeabd5b": 9,
+    "t_4c0bb31da6195e": 9,
+    "t_4f9a35e5891f55": 9,
+    "t_51334d155ad9af": 9,
+    "t_52e2127b0df975": 9,
+    "t_56c040f8acbf73": 9,
+    "t_59f3b167cb7132": 9,
+    "t_85462968f2a766": 12,
+    "t_86fa3da9ece5af": 9,
+    "t_8931bd1b632d61": 14,
+    "t_8e39bcf330c4c7": 7,
+    "t_9e08cdbfc3c33f": 14,
+    "t_a00d9a741f13f7": 14,
+    "t_c7de1d83b956fc": 14,
+    "t_cbde34677ce2ba": 9,
+    "t_cc4428f1131566": 12,
+    "t_ceef0e1e5ff10e": 9,
+    "t_cef845eda3e2dd": 7,
+    "t_e157d621e0e132": 13
+  }
+}
