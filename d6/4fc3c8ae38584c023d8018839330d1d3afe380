@@ -1,0 +1,27 @@
+examples/book.html
+  s_6b9b335a7d1625::t_a32ceca8109373 1-3879
+examples/lab.html
+  s_6b9b335a7d1625::t_5396653ff6506e 1-189
+favicon.svg
+  s_6b9b335a7d1625::t_ed672e9d026e9c 1-14
+index.html
+  s_6b9b335a7d1625::t_2902065f49eeaa 1-436
+media/sage.svg
+  s_6b9b335a7d1625::t_d4849e3e0d0e01 1-121
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "d64fc3c8ae38584c023d8018839330d1d3afe380",
+  "prompts": {},
+  "sessions": {
+    "s_6b9b335a7d1625": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2720f-6337-7e12-bd99-116faab81ae3",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "taobaorun <taobaorun@gmail.com>"
+    }
+  }
+}
