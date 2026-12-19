@@ -1,0 +1,30 @@
+README.zh-CN.md
+  s_6b9b335a7d1625::t_070082c7b2796a 1-4,6,8-12,14-16,18-23,25,27-29,31-32,34-35,37,39-61,65-67,70,75-78
+  s_6b9b335a7d1625::t_bfc823eaea835d 5,7,13,24,26,30,33,36,38,62-64,68-69,71-74
+  s_6b9b335a7d1625::t_15b7083e635ffe 17
+README.md
+  s_6b9b335a7d1625::t_15b7083e635ffe 17
+  s_6b9b335a7d1625::t_070082c7b2796a 1-4,6,8-12,14-16,18-23,25,27-35,37,39-44,46-61,65-67,70,75-78
+  s_6b9b335a7d1625::t_bfc823eaea835d 5,7,13,24,26,36,38,45,62-64,68-69,71-74
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "0a7991aa5618184e2a809b9ad359df76d29ccc23",
+  "prompts": {},
+  "sessions": {
+    "s_6b9b335a7d1625": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2720f-6337-7e12-bd99-116faab81ae3",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "taobaorun <taobaorun@gmail.com>"
+    }
+  },
+  "trace_turns": {
+    "t_070082c7b2796a": 5,
+    "t_15b7083e635ffe": 5,
+    "t_bfc823eaea835d": 5
+  }
+}
