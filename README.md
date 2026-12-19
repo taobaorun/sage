@@ -1,6 +1,11 @@
-# Sage
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/sage-horizontal-dark.svg">
+    <img src="assets/brand/sage-horizontal.svg" width="212" alt="Sage">
+  </picture>
+</h1>
 
-**English** · [简体中文](README.zh-CN.md)
+<p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
 
 Sage brings seven skills to Claude Code and Codex. Trace a request through source code, build a 3D book with working models, or turn a product demo into a launch video.
 

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-labelledby="title desc">
+  <title id="title">Sage</title>
+  <desc id="desc">The Sage foxtail emblem optimized for small icons.</desc>
+  <path id="blade" fill="#117F69" fill-rule="evenodd" d="
+    M6 8 C0 18 22 16 20 22 C19 25.5 10 27 2 23
+    C7 30.75 18 31.5 24 27 C30 22 27 16.5 20.5 15
+    C15 13.5 5 13.5 9 8 Z
+    M7 26 C14 31 24 27 24 21 C22 26 14 28 7 26 Z"/>
+  <path id="plume" fill="#80A027" d="
+    M5.5 10 Q5 6 10 3.5 L9.5 5.5 Q12 2 17 2 L15.7 3.5
+    Q20 2 24 4.5 L22 4.8 Q26.5 5 28 10
+    C29 14 25 14 23 10 L23 11.5 Q21 11 19 8.5 L19 10 Q17 10 14 8
+    L14.8 9.4 Q11.5 9 8.5 10.8 Q6 12 5.5 10 Z"/>
+</svg>

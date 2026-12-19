@@ -1,6 +1,11 @@
-# Sage
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/sage-horizontal-dark.svg">
+    <img src="assets/brand/sage-horizontal.svg" width="212" alt="Sage">
+  </picture>
+</h1>
 
-[English](README.md) · **简体中文**
+<p align="center"><a href="README.md">English</a> · <strong>简体中文</strong></p>
 
 Sage 为 Claude Code 和 Codex 提供七个技能。你可以跟着一次请求读源码，制作一本能动手做实验的 3D 立体书，或把产品演示剪成发布短片。
 
