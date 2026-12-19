@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 498 184" width="498" height="184" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 362 184" width="362" height="184" role="img" aria-labelledby="title desc">
   <title id="title">Sage</title>
-  <desc id="desc">The foxtail emblem and Sage wordmark on dark surfaces.</desc>
-  <g id="foxtail" transform="translate(0 4) scale(.68)">
+  <desc id="desc">The foxtail forms the initial S in Sage.</desc>
+  <g id="foxtail" transform="translate(0 7) scale(.545)">
     <path id="blade" fill="#40B89C" fill-rule="evenodd" d="
       M52 67
       C7 150 166 123 166 174
@@ -44,22 +44,7 @@
       C79 79 69 80 61 83
       Q49 88 48 75 Z"/>
   </g>
-  <g id="wordmark" transform="translate(177 32)" fill="#F5F6EF" fill-rule="evenodd">
-    <path id="letter-s" d="
-      M65 8 L66 31 H59
-      C56 16 48 8 35 8
-      C24 8 17 14 17 23
-      C17 33 25 37 42 44
-      C61 52 71 59 71 74
-      C71 93 56 104 34 104
-      C21 104 9 101 1 96
-      L0 71 H7
-      C11 88 20 96 35 96
-      C47 96 55 90 55 80
-      C55 70 47 65 32 59
-      C14 52 2 44 2 28
-      C2 11 16 0 36 0
-      C46 0 58 4 65 8 Z"/>
+  <g id="wordmark" transform="translate(44 32)" fill="#F5F6EF" fill-rule="evenodd">
     <path id="letter-a" transform="translate(79 0)" d="
       M4 51
       C5 37 19 29 35 29
