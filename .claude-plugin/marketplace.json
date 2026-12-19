@@ -9,7 +9,7 @@
     {
       "name": "sage-skills",
       "source": "./",
-      "version": "1.4.0",
+      "version": "1.4.1",
       "description": "Skills for product launch films, interactive teaching, pop-up books, professional HTML artifacts, AD character illustrations, and Markdown workflows.",
       "license": "MIT",
       "keywords": ["skills", "product-launch-video", "animation", "teaching", "interactive-book", "html", "artifact", "illustration", "AD", "engineering"]

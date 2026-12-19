@@ -210,7 +210,7 @@ export function parseDot(input) {
   };
 }
 
-// TLC 2.19 config directives are tokens, not lines. Constants can themselves
+// TLC config directives are tokens, not lines. Constants can themselves
 // contain strings/model values named like directives, so skip their full values.
 export function parseTlcConfig(input) {
   const text = boundedText(input, 'TLC configuration'),
@@ -370,34 +370,45 @@ export function parseTlcConfig(input) {
 
 const actionName = (header) =>
   header.replace(/\s+line\s+\d+[\s\S]*$/, '').trim();
+
+// TLC 2.19 reports a collective failure. TLA+ Tools 1.8.0 can name one
+// property, a pair ("A and B"), or a longer list ("A, B, and C").
+const propertyName = String.raw`[A-Za-z_]\w*(?:![A-Za-z_]\w*)*`;
+const propertyList = `${propertyName}(?:, ${propertyName}(?:, ${propertyName})*,)? and ${propertyName}`;
+const temporalError = new RegExp(
+  `^Error: Temporal (?:property (${propertyName}) was|properties(?: (${propertyList}))? were) violated\\.$`,
+  'm',
+);
+
 export function parseViolation(input, config = '') {
   const text = boundedText(input, 'TLC log');
   const invariant =
     /Error: Invariant (\S+) is violated(?: by the initial state)?[.:]?/.exec(
       text,
     );
-  const deadlock = /Error: Deadlock reached\./.test(text);
-  const temporal = /Error: Temporal properties were violated\./.test(text);
-  if (!invariant && !deadlock && !temporal) return null;
+  const deadlock = /Error: Deadlock reached\./.exec(text);
+  const temporal = temporalError.exec(text);
+  const violation = invariant || deadlock || temporal;
+  if (!violation) return null;
   const kind = invariant ? 'invariant' : deadlock ? 'deadlock' : 'liveness';
-  // TLC does not name an individual failed property when several were checked.
   const properties = parseTlcConfig(config).properties;
+  const reported = temporal?.[1] || temporal?.[2];
+  if (reported && config) {
+    const configured = new Set(properties);
+    for (const name of reported.split(/, and |, | and /)) {
+      if (!configured.has(name))
+        fail(`temporal property ${name} is absent from the configuration`);
+    }
+  }
   const property =
     invariant?.[1] ||
-    (deadlock
-      ? 'NoDeadlock'
-      : properties.length === 1
-        ? properties[0]
-        : 'TemporalProperties (see configuration)');
+    (deadlock ? 'NoDeadlock' : reported) ||
+    (properties.length === 1
+      ? properties[0]
+      : 'TemporalProperties (see configuration)');
   const states = [];
   let loopStart;
-  const start = text.indexOf(
-    invariant?.[0] ||
-      (deadlock
-        ? 'Error: Deadlock reached.'
-        : 'Error: Temporal properties were violated.'),
-  );
-  const tail = text.slice(start);
+  const tail = text.slice(violation.index);
   const header = /^State (\d+):\s*(?:<([^\n]*)>|(Stuttering))\s*$/gm;
   const matches = [...tail.matchAll(header)];
   for (let i = 0; i < matches.length; i++) {
