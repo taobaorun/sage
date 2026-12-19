@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>两架秋千 · 拉拉绳子</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#182c2c;background:#faf9f5;font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:720px;margin:1vh auto;background:white;border-radius:18px;padding:clamp(16px,4.7vw,32px)}
+button,input{font:inherit;cursor:pointer}button{border:1px solid #d3d9d5;border-radius:30px;background:#fff;padding:7px 16px;color:#24473f;min-height:42px}button:hover{background:#f0f6f1}
+:focus-visible{outline:3px solid #136bbe;outline-offset:3px}
+canvas{width:100%;height:auto;display:block}
+.controls{border-top:1px solid #e3e6df;margin-top:12px;padding-top:16px}
+label,.row,.actions,.ticks{display:flex;align-items:center;justify-content:space-between;gap:8px}
+label{font-weight:600}output{font-variant-numeric:tabular-nums;color:#b8500e}
+input[type=range]{margin:4px 0 0;height:26px;padding:0;width:100%;accent-color:#d76522}
+.ticks button{font-size:13px;color:#734a34;border:none;min-height:32px;padding:3px 8px}
+.actions{margin-top:12px;justify-content:flex-start;flex-wrap:wrap}
+#go{background:#1e604f;color:#fff;border-color:#1e604f;font-weight:600}#go:hover{background:#124837}
+#copy{font-size:13px;padding:4px 6px;margin-left:auto;border:0}
+#info{font-size:15px;min-height:3.3em;margin:14px 0 4px}
+summary{cursor:pointer;font-size:13px;color:#52635d}details p{font-size:13px;line-height:1.9;margin:6px 0}
+#copyarea{width:100%;border:1px solid #dcd7cb;font-size:14px;padding:8px}
+@media(max-width:520px){main{margin:0;border-radius:0}button{font-size:14px}.actions{gap:6px}#copy{font-size:12px}}
+@media(max-width:350px){.actions button{padding:6px 10px}}
+</style>
+<main>
+<canvas id="scene" width="1536" height="864" aria-label="左边蓝色秋千的绳长固定为半米，拖动滑块可以调整右边橙色秋千。"></canvas>
+<div class="controls">
+<label for="rope">右边的绳长 <output for="rope" id="metres">1 米</output></label>
+<input type="range" id="rope" min="0.5" max="2" value="1" step="0.1">
+<div class="ticks" aria-label="选一个绳长">
+<button data-m=".5">0.5 米</button><button data-m="1">1 米</button><button data-m="1.5">1.5 米</button><button data-m="2">2 米</button>
+</div>
+<div class="actions"><button id="go">一起松手</button><button id="again">回到起点</button><button id="copy">复制设置</button></div>
+<p id="info" role="status">蓝色荡完两个来回时，橙色会停在哪里？</p>
+<textarea id="copyarea" hidden aria-label="复制这段文字"></textarea>
+<details><summary>怎么算一趟？</summary><p>从一头出发，到另一头，再回到出发点，算一趟。小角度单摆的周期约为 T = 2π√(L/g)。这里把座板当作一个点，g 取 9.81 m/s²，起始角 12°，不考虑摩擦和空气阻力。</p></details>
+</div>
+</main>
+<script>
+// A shared, ideal small-angle pendulum model for the live example and the film.
+const period = L => 2*Math.PI*Math.sqrt(L/9.81)
+const finish = 2*period(.5)
+const angle = 12*Math.PI/180
+function position(L,t){
+  const cycles=t/period(L), a=-angle*Math.cos(cycles*2*Math.PI)
+  return {cycles, count:Math.floor(cycles+1e-8), x:L*Math.sin(a), y:L*Math.cos(a)}
+}
+const palette={blue:'#1d61cf',orange:'#d56622',ink:'#182c2c',mint:'#117f69',warm:'#faf9f5',paper:'#ffffff'}
+function draw(ctx,t,right=2,opts={}){
+  const {blue,orange,ink,paper}=palette
+  const scale=ctx.canvas.width/960
+  ctx.save();ctx.scale(scale,scale);ctx.lineJoin='round';ctx.lineCap='round'
+  function stroke(points,w=3,color=ink){
+    ctx.lineWidth=w;ctx.beginPath()
+    points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y))
+    ctx.strokeStyle=color;ctx.stroke()
+  }
+  function circle(x,y,r,c,edge=ink,w=2.5){
+    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill()
+    if(edge){ctx.strokeStyle=edge;ctx.lineWidth=w;ctx.stroke()}
+  }
+  function box(x,y,w,h,r,c,edge=ink,l=3){
+    ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()
+    if(edge){ctx.lineWidth=l;ctx.strokeStyle=edge;ctx.stroke()}
+  }
+  function text(s,x,y,f,color=ink,weight=500,face='sans'){
+    ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle'
+    ctx.font=weight+' '+f+'px '+(face==='num'?'"Georgia", "Times New Roman", serif':face==='serif'?'"Songti SC", "Noto Serif CJK SC", "STSong", serif':'"PingFang SC", "Alibaba PuHuiTi", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif')
+    ctx.fillText(s,x,y)
+  }
+  ctx.fillStyle=paper;ctx.fillRect(0,0,960,540)
+  const title=opts.heading||'一起松手'
+  text(title,480,47,opts.compact?44:35,ink,600,'serif')
+  const bar=139,unit=112
+  box(78,bar-13,804,15,7,'#f9f6ed')
+  for(const x of [99,861]) {
+    circle(x,bar-6,3,paper,ink,2)
+    const sign=x<480?1:-1
+    stroke([[x,bar+4],[x-sign*45,400]],4,ink)
+    stroke([[x-sign*45-8,400],[x-sign*45+8,400]],5,ink)
+  }
+  for(const [cx,L,col] of [[266,.5,blue],[694,right,orange]]){
+    const p=position(L,t),dx=unit*p.x,dy=unit*p.y
+    const label=Number(L.toFixed(2))+' 米'
+    text(label,cx,100,opts.compact?34:26,col,600)
+    ctx.setLineDash([5,7])
+    stroke([[cx,bar+9],[cx,bar+unit*L+30]],1.3,'#d5d7d3')
+    ctx.setLineDash([6,7])
+    ctx.beginPath();ctx.arc(cx,bar,unit*L+22,Math.PI/2-angle,Math.PI/2+angle)
+    ctx.lineWidth=2.7;ctx.strokeStyle=col;ctx.stroke()
+    ctx.setLineDash([])
+    for(const sign of [-1,1]){
+      const pivotX=cx+sign*38
+      stroke([[pivotX,bar],[pivotX+dx,bar+dy]],3.4,ink)
+      circle(pivotX,bar-3,5.6,col,ink,2)
+    }
+    const x=cx+dx,y=bar+dy
+    box(x-58,y-10,116,20,7,col)
+    for(const sign of [-1,1])circle(x+sign*38,y,2.7,paper,null)
+    const endDist=p.cycles-p.count
+    const bright=p.count>0?Math.max(0,1-endDist*6):0
+    if(bright>0){
+      ctx.save();ctx.globalAlpha=bright
+      for(const j of [-1,0,1]){
+        const dir=j*.46
+        stroke([[x-73*Math.cos(dir),y+32*Math.sin(dir)],[x-89*Math.cos(dir),y+47*Math.sin(dir)]],3.5,col)
+      }
+      ctx.restore()
+    }
+    const n=String(p.count)
+    const spot=opts.frozen?1:bright
+    ctx.save();ctx.translate(cx,464);ctx.scale(1+spot*.08,1+spot*.08)
+    text(n,-25,1,62,col,600,'num');text('趟',25,5,opts.compact?32:25,col,600,'serif')
+    ctx.restore()
+    for(let i=0;i<2;i++) circle(cx+((i-.5)*25),513,6,p.count>i?col:paper,col,2.2)
+  }
+  // Small sprigs of foxtail, drawn procedurally.
+  for(const [x,y,slope] of [[108,414,1],[862,414,-1]]){
+    ctx.save();ctx.translate(x,y);ctx.scale(slope*.75,.76)
+    ctx.lineWidth=2.2;ctx.strokeStyle=ink
+    for(const [tx,ty] of [[17,-43],[45,-29]]){
+      ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(tx/3,ty+7,tx,ty);ctx.stroke()
+      for(let i=0;i<9;i++){
+        const cur=i*2.6
+        const endY=ty-3*Math.sin(i*.3)
+        stroke([[tx+cur-1,endY+1],[tx+cur+2,endY-3]],2.8,ink)
+      }
+    }
+    ctx.beginPath();ctx.moveTo(1,-2);ctx.quadraticCurveTo(-9,-27,-27,-27);ctx.quadraticCurveTo(-9,-15,1,-2);ctx.stroke()
+    ctx.restore()
+  }
+  if(opts.logoAlpha&&opts.logo){
+    ctx.globalAlpha=opts.logoAlpha;ctx.fillStyle=paper;ctx.fillRect(0,0,960,540)
+    const w=309,h=w*184/498
+    ctx.drawImage(opts.logo,(960-w)/2,220-h/2,w,h)
+    text('两架秋千',480,336,28,ink,500,'serif')
+  }
+  ctx.restore()
+}
+
+const $=id=>document.getElementById(id)
+const canvas=$('scene'),ctx=canvas.getContext('2d')
+let t=0,L=1,idle=true,stamp=0,raf=0
+const button=$('go'),slider=$('rope'),info=$('info')
+function render(){
+ const ww=canvas.getBoundingClientRect().width;const w=32*Math.max(10,Math.round(ww*Math.min(2,window.devicePixelRatio||1)/32));if(canvas.width!==w){canvas.width=w;canvas.height=w*9/16}
+ draw(ctx,t,L,{compact:ww<500,heading:t===finish?'蓝色回来了两次':t===0?'猜猜谁先回来？':'数一数，来回几趟？',frozen:t===finish})
+ canvas.setAttribute('aria-label','蓝色绳长半米，已完成 '+position(.5,t).count+' 趟。橙色绳长 '+L+' 米，已完成 '+position(L,t).count+' 趟。')
+}
+function reset(){
+ cancelAnimationFrame(raf);t=0;idle=true;L=Number(slider.value);$('metres').textContent=L+' 米'
+ slider.setAttribute('aria-valuetext',L+' 米');button.textContent='一起松手'
+ info.textContent='蓝色荡完两个来回时，橙色会停在哪里？'
+ $('copyarea').hidden=true;render()
+}
+function pause(){idle=true;cancelAnimationFrame(raf);button.textContent='继续';info.textContent='暂停在 '+t.toFixed(2)+' 秒。'}
+function tick(now){
+ if(idle)return
+ t=Math.min(finish,t+Math.max(0,now-stamp)/1000);stamp=now;render()
+ if(t<finish){raf=requestAnimationFrame(tick);return}
+ idle=true;button.textContent='再来一次'
+ const amount=finish/period(L)
+ info.textContent=L===2?'对上了！蓝色两趟，橙色一趟。它们一起回到了起点。':L===.5?'绳子一样长，两边都荡了两趟。':'蓝色荡了两趟，橙色约 '+amount.toFixed(2)+' 趟。再把右边的绳子放长一点？'
+}
+button.onclick=()=>{
+ if(!idle){pause();return}
+ if(t>=finish)t=0
+ idle=false;button.textContent='暂停';stamp=performance.now();info.textContent='看左边。回到出发点，才算一个来回。'
+ raf=requestAnimationFrame(tick)
+}
+$('again').onclick=reset
+slider.oninput=reset
+for(const btn of document.querySelectorAll('[data-m]'))btn.onclick=()=>{slider.value=btn.dataset.m;reset()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!idle)pause()})
+$('copy').onclick=async()=>{
+ const text='把两架秋千看作小角度单摆。左边 0.5 米，右边 '+L+' 米。一起松手，左边荡两个来回时，右边约荡了 '+(finish/period(L)).toFixed(2)+' 个来回。'
+ let ok=false
+ try{await navigator.clipboard.writeText(text);ok=true}catch{
+  const area=$('copyarea');area.hidden=false;area.value=text;area.focus();area.select()
+  try{ok=document.execCommand('copy')}catch{};area.hidden=ok
+ }
+ $('copy').textContent=ok?'已复制':'选中后复制';setTimeout(()=>$('copy').textContent='复制设置',1800)
+}
+if(location.hash==='#two')slider.value='2';
+window.addEventListener('resize',render);reset()
+</script>
+<script>if(window.parent!==window){document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.defaultPrevented&&!document.querySelector("#reader[data-expanded=true],#part:not([hidden]),#toc:not([hidden])"))parent.postMessage("sage-close-example","*")},true)}</script>
+</html>
