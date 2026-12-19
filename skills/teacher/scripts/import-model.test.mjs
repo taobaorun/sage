@@ -261,6 +261,46 @@ test('a temporal log without a loop is not converted into a finite counterexampl
   );
 });
 
+test('named temporal failures start at the reported error and preserve the trace', () => {
+  const log = [
+    'State 99: <unrelated output>',
+    'Error: Temporal property Cache!Live was violated.',
+    'Error: The following behavior constitutes a counter-example:',
+    'State 1: <Initial predicate>',
+    'item = "商品 42"',
+    '',
+    'State 2: Stuttering',
+  ].join('\r\n');
+  const trace = parseViolation(log, 'PROPERTIES AlwaysOK Cache!Live');
+  assert.equal(trace.kind, 'liveness');
+  assert.equal(trace.property, 'Cache!Live');
+  assert.equal(trace.loopStart, 0);
+  assert.equal(trace.states[0].variables.item, '商品 42');
+  assert.equal(trace.states[1].action, 'Stuttering');
+  assert.throws(() => parseViolation(log, 'PROPERTY Other'), /configuration/);
+  assert.throws(
+    () => parseViolation(log.split('State 2:')[0], 'PROPERTY Cache!Live'),
+    /loop or stuttering/,
+  );
+  assert.equal(parseViolation(log.replace('Error:', 'Note: Error:')), null);
+});
+
+test('TLC names the failed subset or leaves a collective temporal result', () => {
+  const config = 'PROPERTIES A B C D';
+  const parse = (names) =>
+    parseViolation(
+      `Error: Temporal properties${names} were violated.\n` +
+        'State 1: <Initial predicate>\nn = 0\n\nState 2: Stuttering\n',
+      config,
+    );
+  assert.equal(parse('').property, 'TemporalProperties (see configuration)');
+  assert.equal(parse(' A and C').property, 'A and C');
+  assert.equal(parse(' A, C, and D').property, 'A, C, and D');
+  assert.throws(() => parse(' A and Unknown'), /configuration/);
+  assert.equal(parse(' A, C'), null);
+  assert.equal(parse(' A'), null);
+});
+
 test('configuration directives are tokens across line layouts, comments and quoted/model values', () => {
   for (const config of [
     'SPECIFICATION Spec PROPERTIES Foo Bar CHECK_DEADLOCK FALSE',
@@ -370,6 +410,7 @@ test(
           "Inc == n' = IF n = 0 THEN 1 ELSE 0",
         )
         .replace('Next == Inc \\/ Done', 'Next == Inc')
+        .replace('[][Next]_vars', '[][Next]_vars /\\ WF_vars(Inc)')
         .replace('Live == <>(n = 1)', 'Live == <>(n = 2)');
       const out = await checked(root, 'cycle', spec, 'PROPERTY Live');
       const fragment = await importModel(out, { id: 'cycle', view }),
@@ -378,6 +419,10 @@ test(
       assert.equal(t.type, 'counterexample');
       assert(t.loopStart != null);
       assert.equal(t.states[t.loopStart], t.states.at(-1));
+      assert.equal(
+        g.edges.find((edge) => edge.id === t.edges.at(-1)).action,
+        'Inc',
+      );
       assert(
         g.edges.some(
           (e) => e.id === t.edges.at(-1) && e.to === t.states[t.loopStart],
@@ -594,7 +639,7 @@ test(
 );
 
 test(
-  'real multi-property temporal failures stay collective for multiline and inline configuration',
+  'real multi-property traces identify Live only when TLC names it',
   { skip: !jar },
   async () =>
     fixture(async (root) => {
@@ -604,10 +649,14 @@ test(
         ['inline', 'PROPERTY AlwaysOK Live'],
       ]) {
         const out = await checked(root, name, spec, config),
-          fragment = await importModel(out, { id: name, view });
+          fragment = await importModel(out, { id: name, view }),
+          log = await fs.readFile(path.join(out, 'tlc.out'), 'utf8');
+        const named = log.includes('Error: Temporal property Live was violated.');
+        if (!named)
+          assert.match(log, /Error: Temporal properties were violated\./);
         assert.equal(
           fragment.graphs[name].traces[0].property,
-          'TemporalProperties (see configuration)',
+          named ? 'Live' : 'TemporalProperties (see configuration)',
         );
         normalizeCourse(mergeModelFragments(course(name), [fragment]));
       }

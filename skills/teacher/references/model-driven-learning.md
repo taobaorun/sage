@@ -169,8 +169,10 @@ including an initially violated invariant and liveness loops/stuttering. It pres
 the reported action sequence; it does not independently claim temporal paths are
 shortest. A run normally stops at its first reported violation. Import separate
 configs/runs with different IDs when exploring other expectations; the importer does
-not remove rules and rerun them automatically. If TLC does not identify an individual
-failed temporal property, the reader keeps the result collective rather than guessing.
+not remove rules and rerun them automatically. The importer preserves the temporal
+property names reported by TLC and checks them against the configuration. If the
+log omits the names, it uses the sole configured property or keeps a collective
+label when several properties were checked.
 
 An optional author-owned view module exports:
 
@@ -200,8 +202,9 @@ an unmarked state is not a proof; mixed marks mean only some concrete members we
 reported violating. A liveness cycle marks the trace's repeated segment, not a bad
 state in isolation. Diagram palette and current-state focus follow Paper/White/Night.
 
-The parser supports TLC 2.19 action-labelled DOT and full, plain-text traces as emitted
-by the bundled checker. It reads safe integers, booleans, strings, tuples, records,
+The parser supports action-labelled DOT and full plain-text traces emitted by the
+bundled checker with TLA+ Tools 1.7.4 (TLC 2.19) and 1.8.0.
+It reads safe integers, booleans, strings, tuples, records,
 finite sets, model values and finite functions. Tuples use zero-based JS arrays;
 sets use `{$set:[...]}`, model values `{$modelValue:"name"}` and finite functions
 `{$function:[[key,value],...]}` so distinct TLA+ values are not silently conflated.
