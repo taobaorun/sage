@@ -1,0 +1,36 @@
+plugin.json
+  s_6b9b335a7d1625::t_3619562b1d0703 3
+skills/teacher/scripts/tlc-evidence.mjs
+  s_6b9b335a7d1625::t_fe0b02e1677fc8 373-375,378,380-382,389-392,395-399,401-402,411
+  s_6b9b335a7d1625::t_3619562b1d0703 213,376-377,379,400,405-408
+.claude-plugin/marketplace.json
+  s_6b9b335a7d1625::t_3619562b1d0703 12
+.claude-plugin/plugin.json
+  s_6b9b335a7d1625::t_3619562b1d0703 3
+skills/teacher/scripts/import-model.test.mjs
+  s_6b9b335a7d1625::t_3619562b1d0703 300-301,422-425,655-656
+  s_6b9b335a7d1625::t_80fa74d28c3ada 264-299,302-303,413,642,652-654,659
+skills/teacher/references/model-driven-learning.md
+  s_6b9b335a7d1625::t_3619562b1d0703 172-175,205-207
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "89b1b6fb0361f7e2f0b67d2dda6b4cac0f7488a3",
+  "prompts": {},
+  "sessions": {
+    "s_6b9b335a7d1625": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2720f-6337-7e12-bd99-116faab81ae3",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "taobaorun <taobaorun@gmail.com>"
+    }
+  },
+  "trace_turns": {
+    "t_3619562b1d0703": 11,
+    "t_80fa74d28c3ada": 11,
+    "t_fe0b02e1677fc8": 11
+  }
+}
